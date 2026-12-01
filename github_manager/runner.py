@@ -14,7 +14,7 @@ from .classifier import classify_project
 from .github import GitHubClient
 from .models import GitHubRepo, ProjectRunResult
 from .naming import normalize_name
-from .policies import classify_private_only, merge_candidates, private_only_candidates, private_only_repo_name
+from .policies import SOURCE_OWNERSHIP_REASON, classify_private_only, is_protected_source, merge_candidates, private_only_candidates, private_only_repo_name
 from .reporting import write_run_report
 from .sanitizer import inspect_source, prepare_project
 from .scanner import scan_projects
@@ -75,6 +75,11 @@ def run_manager(options: RunOptions) -> tuple[list[ProjectRunResult], Path]:
             public_only=options.public_only,
         )
         result = ProjectRunResult(candidate=candidate, classification=classification)
+        if is_protected_source(candidate.path, candidate.github_remote) or is_protected_source(candidate.path, classification.repo):
+            result.action = "skipped"
+            result.detail = SOURCE_OWNERSHIP_REASON
+            results.append(result)
+            continue
         if private_only_repo_name(candidate.slug):
             _run_private_only(result, options, client, repos, targeted_private_repos)
             results.append(result)

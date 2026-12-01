@@ -6,6 +6,7 @@ from pathlib import Path
 from .github import get_git_root, get_origin_repo
 from .models import ProjectCandidate
 from .naming import normalize_name
+from .policies import is_protected_source
 
 
 MANIFEST_FILES = {
@@ -75,7 +76,7 @@ def scan_projects(
 
     for root, dirs, files in os.walk(documents_root):
         root_path = Path(root).resolve()
-        if _is_excluded(root_path, excluded):
+        if _is_excluded(root_path, excluded) or is_protected_source(root_path):
             dirs[:] = []
             continue
         dirs[:] = [name for name in dirs if name not in IGNORED_DIR_NAMES]

@@ -73,6 +73,9 @@ class GitHubClient:
         return repos
 
     def create_public_repo_from_path(self, name: str, staged_path: Path) -> GitHubRepo:
+        from .policies import require_manager_source
+
+        require_manager_source(staged_path, GitHubRepo(owner=self.owner, name=name, url=""))
         ensure_git_commit(staged_path, "Initial sanitized publish")
         full_name = f"{self.owner}/{name}"
         view = run_command(["gh", "repo", "view", full_name, "--json", "name"], cwd=staged_path)
@@ -116,6 +119,9 @@ class GitHubClient:
 
 
 def ensure_git_commit(path: Path, message: str) -> None:
+    from .policies import require_manager_source
+
+    require_manager_source(path)
     if not (path / ".git").exists():
         result = run_command(["git", "init", "-b", "main"], cwd=path)
         if result.returncode != 0:

@@ -187,24 +187,24 @@ class RunnerTests(unittest.TestCase):
             tmp_path = Path(tmp)
             documents = tmp_path / "Documents"
             workspace = tmp_path / "workspace"
-            source = documents / "ops"
+            source = documents / "sample-app"
             source.mkdir(parents=True)
             candidate = ProjectCandidate(
                 path=source,
-                name="ops",
-                slug="ops",
-                github_remote=GitHubRepo(owner="ropepop", name="ops", url="https://github.com/ropepop/ops"),
+                name="sample-app",
+                slug="sample-app",
+                github_remote=GitHubRepo(owner="ropepop", name="sample-app", url="https://github.com/ropepop/sample-app"),
             )
-            private_repo = GitHubRepo(owner="ropepop", name="ops", url="https://github.com/ropepop/ops", is_private=True)
+            private_repo = GitHubRepo(owner="ropepop", name="sample-app", url="https://github.com/ropepop/sample-app", is_private=True)
             public_repo = GitHubRepo(
                 owner="ropepop",
-                name="public-ops",
-                url="https://github.com/ropepop/public-ops",
+                name="public-sample-app",
+                url="https://github.com/ropepop/public-sample-app",
                 is_private=False,
             )
             prepared = PreparedProject(
                 source_path=source,
-                staged_path=workspace / "staging" / "ops",
+                staged_path=workspace / "staging" / "sample-app",
                 findings=[],
                 copied_files=1,
                 skipped_files=0,

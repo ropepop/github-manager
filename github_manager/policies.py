@@ -1,8 +1,48 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from .github import parse_github_remote, run_command
 from .models import Classification, GitHubRepo, ProjectCandidate
+
+
+SHARED_WORKFLOW_REPOS = {"ropepop/ops", "ropepop/pixel-phone-canonical"}
+SOURCE_OWNERSHIP_REASON = "Ops and retired Pixel sources belong to the shared Ops workflow; GitHub Manager leaves them untouched."
+
+
+def is_protected_source(path: Path, repo: GitHubRepo | None = None) -> bool:
+    if repo and repo.full_name.casefold() in SHARED_WORKFLOW_REPOS:
+        return True
+    path = path.expanduser().resolve()
+    home = Path.home()
+    roots = (
+        home / "Documents/ops",
+        home / "Documents/pixel-phone",
+        home / "ops-recovery/2026-10-03/pixel-phone-canonical",
+    )
+    if any(path.is_relative_to(root.resolve()) for root in roots):
+        return True
+    for parent in (path, *path.parents):
+        if (parent / ".git").exists():
+            result = run_command(["git", "-C", str(parent), "config", "--get-regexp", r"^remote\.origin\.(url|pushurl)$"])
+            for line in result.stdout.splitlines():
+                _, _, url = line.partition(" ")
+                origin = parse_github_remote(url)
+                if origin and origin.full_name.casefold() in SHARED_WORKFLOW_REPOS:
+                    return True
+                try:
+                    parsed = urlsplit(url)
+                    if parsed.hostname == "github.com" and parsed.path.strip("/").casefold().removesuffix(".git") in SHARED_WORKFLOW_REPOS:
+                        return True
+                except ValueError:
+                    continue
+    return False
+
+
+def require_manager_source(path: Path, repo: GitHubRepo | None = None) -> None:
+    if is_protected_source(path, repo):
+        raise RuntimeError(SOURCE_OWNERSHIP_REASON)
 
 
 # Folders that must only ever live in private GitHub repositories.

@@ -6,9 +6,11 @@ from pathlib import Path
 
 from .github import parse_github_remote
 from .models import GitHubRepo
+from .policies import require_manager_source
 
 
 def sync_private_project(repo: GitHubRepo, project_path: Path, dry_run: bool = False, initialize_if_missing: bool = False) -> str:
+    require_manager_source(project_path, repo)
     git_root = _git_root(project_path)
     if git_root is None:
         if not initialize_if_missing:
@@ -73,6 +75,7 @@ def sync_private_project(repo: GitHubRepo, project_path: Path, dry_run: bool = F
 
 
 def sync_staged_project(repo: GitHubRepo, staged_path: Path, workspace: Path, dry_run: bool = False) -> str:
+    require_manager_source(staged_path, repo)
     clone_root = workspace / "remote-clones"
     clone_root.mkdir(parents=True, exist_ok=True)
     clone_path = clone_root / repo.name

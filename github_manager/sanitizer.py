@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 from .models import Finding, PreparedProject
+from .policies import require_manager_source
 from .readme import refresh_readme
 
 
@@ -189,6 +190,7 @@ def prepare_project(
     drop_blocked_files: bool = False,
     refresh_readme_file: bool = True,
 ) -> PreparedProject:
+    require_manager_source(source_path)
     source_path = source_path.resolve()
     staged_path = (staging_root / slug).resolve()
     if staged_path.exists():
@@ -249,6 +251,7 @@ def prepare_project(
 
 
 def inspect_source(source_path: Path) -> list[Finding]:
+    require_manager_source(source_path)
     findings: list[Finding] = []
     for path in source_path.rglob("*"):
         if not path.is_file():
